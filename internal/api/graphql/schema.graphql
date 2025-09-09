@@ -1,0 +1,98 @@
+# User service GraphQL schema
+
+scalar DateTime
+scalar UUID
+
+type User {
+  id: UUID!
+  email: String!
+  username: String!
+  firstName: String!
+  lastName: String!
+  profilePicture: String
+  bio: String
+  verified: Boolean!
+  active: Boolean!
+  role: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  lastLoginAt: DateTime
+}
+
+type AuthResponse {
+  token: String!
+  user: User!
+}
+
+type UserConnection {
+  users: [User!]!
+  totalCount: Int!
+}
+
+input RegisterUserInput {
+  email: String!
+  username: String!
+  password: String!
+  firstName: String!
+  lastName: String!
+}
+
+input LoginInput {
+  emailOrUsername: String!
+  password: String!
+}
+
+input UpdateProfileInput {
+  firstName: String!
+  lastName: String!
+  bio: String
+  profilePicture: String
+}
+
+input UpdatePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+type Query {
+  # Get current authenticated user
+  me: User!
+  
+  # Get user by ID
+  user(id: UUID!): User
+  
+  # Get user by username
+  userByUsername(username: String!): User
+  
+  # List users with pagination
+  users(offset: Int = 0, limit: Int = 10): UserConnection!
+  
+  # Search users
+  searchUsers(query: String!, offset: Int = 0, limit: Int = 10): UserConnection!
+}
+
+type Mutation {
+  # Register a new user
+  registerUser(input: RegisterUserInput!): User!
+  
+  # Login user
+  login(input: LoginInput!): AuthResponse!
+  
+  # Update user profile
+  updateProfile(input: UpdateProfileInput!): User!
+  
+  # Update user password
+  updatePassword(input: UpdatePasswordInput!): Boolean!
+  
+  # Verify user
+  verifyUser(id: UUID!): Boolean!
+  
+  # Deactivate user
+  deactivateUser(id: UUID!): Boolean!
+  
+  # Activate user
+  activateUser(id: UUID!): Boolean!
+  
+  # Set user role
+  setUserRole(id: UUID!, role: String!): Boolean!
+}
